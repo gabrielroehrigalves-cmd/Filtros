@@ -1,0 +1,11 @@
+.lume/
+.env
+.env.*
+node_modules/
+coverage/
+*.log
+*.tmp
+*.mp4
+*.webm
+.DS_Store
+Thumbs.db

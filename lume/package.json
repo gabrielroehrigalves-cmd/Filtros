@@ -1,0 +1,9 @@
+{
+  "name": "lume-editor",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Editor de foto e vídeo com servidor local opcional",
+  "engines": {"node": ">=20"},
+  "scripts": {"start":"node server.mjs", "test":"node --test"}
+}
