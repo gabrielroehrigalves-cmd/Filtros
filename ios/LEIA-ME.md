@@ -4,9 +4,9 @@ Você escolhe o momento (Comida, Pôr do sol, Show...). O app ajusta a câmera s
 
 ## Como pôr no iPhone (iOS 18 ou mais novo)
 
-**Com Mac:** abra `Momentos.xcodeproj` no Xcode, ligue o iPhone no cabo, escolha seu Apple ID em *Signing & Capabilities* e aperte ▶.
+**Com Mac:** abra `ios/Momentos.xcodeproj` no Xcode, ligue o iPhone no cabo, escolha seu Apple ID em *Signing & Capabilities* e aperte ▶.
 
-**Sem Mac:** coloque esta pasta num repositório do GitHub. O robô em `.github/workflows/montar.yml` monta o app num Mac da nuvem e entrega o `Momentos.ipa`. Instale com Sideloadly ou AltStore no computador.
+**Sem Mac:** no GitHub, abra Actions > Montar app iOS, entre na última execução verde e baixe o `Momentos`. Dentro dele está o `Momentos.ipa`. Instale com Sideloadly ou AltStore no computador.
 
 Com Apple ID grátis, o app vence em 7 dias e precisa ser instalado de novo. Com conta de desenvolvedor paga, dura 1 ano.
 
@@ -22,16 +22,22 @@ Modo Noite longo, fundo desfocado do Retrato, Estilos Fotográficos, Live Photo 
 
 ## De onde vieram as receitas
 
-A pesquisa leu **resumos de busca** (Brasil, EUA, Japão, Coreia, China, países de língua espanhola). Os vídeos e as páginas não puderam ser abertos.
+**Vídeos com a fala lida inteira (2):**
 
-| Vem da pesquisa | Fonte |
+- [The BEST iPhone 18 Pro Camera Settings](https://www.youtube.com/watch?v=jy_Gc12cS80), Pedja Bunjevac, em inglês: 4K a 24 ou 30, HDR de vídeo desligado para um visual natural, balanço de branco travado se a luz não muda, velocidade igual ao dobro dos quadros (30 qps = 1/60), f/1.48 para borrar o fundo, f/2.8 ou f/4 para deixar tudo nítido.
+- [Ative esses ajustes da câmera](https://www.youtube.com/watch?v=e8IoWZjH7Io), EntendendoiPhone, em português: grade e nível ligados, preservar ajustes, controle de macro.
+
+O YouTube bloqueou os outros vídeos (pediu login). O resto veio de **resumos de busca**, não das páginas abertas:
+
+| Receita | Fonte |
 |---|---|
-| Fogos: 1/250 a 1/500, ISO 100 a 400, foco travado | [Torras](https://torraslife.com/blogs/all/how-to-capture-fireworks-with-iphone), [Tom's Guide](https://www.tomsguide.com/how-to/7-tips-and-tricks-to-capture-fireworks-on-your-phone-like-a-pro), [PhoneArena](https://www.phonearena.com/news/How-to-photos-fireworks-smartphone-camera-iPhone-Android-tutorial_id100621) |
-| Vídeo 24 qps, HDR desligado, Estabilização Aprimorada, Bloquear Câmera | [Moment](https://www.shopmoment.com/pt/blogs/journal/top-5-iphone-camera-settings-for-filmmakers) |
-| 4K a 30 na maioria dos casos; câmera lenta 1080p a 120 ou 240 | [Wistia](https://wistia.com/learn/production/best-iphone-camera-settings-for-video), [Olhar Digital](https://olhardigital.com.br/2024/07/23/dicas-e-tutoriais/10-truques-para-gravar-videos-melhores-no-iphone/) |
-| Selfie e retrato: exposição um pouco acima | [SMZDM, China](https://post.smzdm.com/p/aogn46m9/), [Toutiao, China](https://www.toutiao.com/zixun/7529033401723340800) |
-| Pôr do sol: baixar a exposição até a cor aparecer | [Digital Camera World](https://www.digitalcameraworld.com/tech/iphones/take-control-of-your-iphones-exposure-trust-me-it-will-transform-your-images) |
-| Comida: sem flash, luz de janela | [BCN Retail, Japão](https://www.bcnretail.com/market/detail/stk20260723_646335.html), [Engadget](https://www.engadget.com/cameras/how-to-improve-your-smartphone-photography-010037588.html) |
-| Noite: Modo Noite e celular apoiado | [Apple](https://support.apple.com/es-lamr/102519) |
+| iPhone 18 Pro: abertura, velocidade e balanço de branco na câmera da Apple | [Apple](https://support.apple.com/guide/iphone/use-advanced-camera-tools-ipht182e41vsz41/ios), [MacRumors](https://www.macrumors.com/how-to/iphone-18-pro-adjust-camera-shutter-speed/) |
+| Fogos: 1/250 a 1/500, ISO 100 a 400, foco travado | [Torras](https://torraslife.com/blogs/all/how-to-capture-fireworks-with-iphone), [Tom's Guide](https://www.tomsguide.com/how-to/7-tips-and-tricks-to-capture-fireworks-on-your-phone-like-a-pro) |
+| Céu claro e contraluz: -0.3 a -0.7 | [blog coreano](https://lgforyou.com/%EC%95%84%EC%9D%B4%ED%8F%B0-%EC%B9%B4%EB%A9%94%EB%9D%BC-%EC%84%A4%EC%A0%95%EA%B0%92-%EC%9D%B8%EC%8A%A4%ED%83%80-%EA%B0%90%EC%84%B1-%EC%82%AC%EC%A7%84-%EC%B5%9C%EC%A0%81%ED%99%94-%ED%8C%81/) |
+| Pôr do sol e noite: baixar a exposição | [iPhone Photography School: pôr do sol](https://iphonephotographyschool.com/sunset-photography/), [noite](https://iphonephotographyschool.com/shoot-at-night/) |
+| Noite no 1x; f/4 transforma luzes em estrelas | [focalfun](https://focalfun.com/iphone-night-photography-tips/), [Lemon8, Japão](https://www.lemon8-app.com/@misamisa_iphone/7687830098321424912?region=jp) |
+| Comida: janela, sem flash, subir a exposição só até ficar claro | [Booth Summer](https://www.boothsummer.com/en/posts/food-photography-tips), [BCN Retail, Japão](https://www.bcnretail.com/market/detail/stk20260723_646335.html) |
+| Selfie: exposição um pouco acima | [SMZDM, China](https://post.smzdm.com/p/aogn46m9/) |
+| Câmera lenta a 120 ou 240 | [Wistia](https://wistia.com/learn/production/best-iphone-camera-settings-for-video) |
 
-Quando a busca juntou várias páginas num resumo só, a fonte é a mais provável. Os outros números (Kelvin, exposição exata, cores) são **pontos de partida escolhidos por mim**. Mude tudo em `Momentos/Moment.swift`.
+Quando a busca juntou várias páginas num resumo só, a fonte é a mais provável. Os outros números (Kelvin, exposição exata, cores, 1/1000 e 1/125) são **pontos de partida**, não vieram de vídeo. Mude tudo em `Momentos/Moment.swift`.
