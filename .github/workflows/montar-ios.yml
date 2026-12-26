@@ -1,0 +1,34 @@
+name: Montar app iOS
+on:
+  push:
+    paths: ['ios/**', '.github/workflows/montar-ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  montar:
+    runs-on: xcode-27
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+      - name: Testar receitas e filtros
+        run: swiftc Momentos/Look.swift Momentos/Moment.swift Testes/main.swift -o /tmp/teste && /tmp/teste
+      - name: Montar para iPhone (sem assinatura)
+        run: |
+          set -o pipefail
+          xcodebuild -project Momentos.xcodeproj -target Momentos -configuration Release -sdk iphoneos \
+            SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log | grep -E "error:|warning:|BUILD" | sort -u
+          mkdir Payload && cp -R build/Release-iphoneos/Momentos.app Payload/
+          zip -qr Momentos.ipa Payload
+      - name: Nomes de API (diagnóstico)
+        if: always()
+        run: |
+          D=$(xcrun --sdk iphoneos --show-sdk-path)/System/Library/Frameworks/AVFoundation.framework
+          grep -rhE "LensAperture|ExposureDurationAuto|ISOAuto" $D/Headers/AVCaptureDevice.h | grep -vE '^ \*' | cut -c1-260
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Momentos
+          path: ios/Momentos.ipa
