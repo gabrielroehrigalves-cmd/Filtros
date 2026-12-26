@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mac: [xcode-27, macos-15] # só o Xcode 27 inclui a abertura variável do iPhone 18 Pro
+        mac: [xcode-27, macos-15-intel] # só o Xcode 27 inclui a abertura variável; o Intel fica fora da fila cheia dos Macs arm64
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 20
     defaults:
