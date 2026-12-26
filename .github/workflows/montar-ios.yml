@@ -3,11 +3,14 @@ on:
   push:
     paths: ['ios/**', '.github/workflows/montar-ios.yml']
   workflow_dispatch:
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
   montar:
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 20
     defaults:
       run:
@@ -23,11 +26,6 @@ jobs:
             SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log | grep -E "error:|warning:|BUILD" | sort -u
           mkdir Payload && cp -R build/Release-iphoneos/Momentos.app Payload/
           zip -qr Momentos.ipa Payload
-      - name: Nomes de API (diagnóstico)
-        if: always()
-        run: |
-          D=$(xcrun --sdk iphoneos --show-sdk-path)/System/Library/Frameworks/AVFoundation.framework
-          grep -rhE "LensAperture|ExposureDurationAuto|ISOAuto" $D/Headers/AVCaptureDevice.h | grep -vE '^ \*' | cut -c1-260
       - uses: actions/upload-artifact@v4
         with:
           name: Momentos
