@@ -79,6 +79,7 @@ dialog h3{margin:20px 0 10px;font-size:16px}
 #mpassos{margin:0 0 10px;padding:0;list-style:none;counter-reset:p}
 #mpassos li{counter-increment:p;display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--linha)}
 #mpassos li::before{content:counter(p);flex:none;width:26px;height:26px;border-radius:50%;background:var(--linha);font-size:14px;font-weight:600;display:grid;place-items:center}
+#mpro h3{margin:12px 0 4px}#mprol{margin:0 0 14px;padding-left:20px;color:var(--soft)}#mprol li{padding:3px 0}
 #matalho{display:grid;place-items:center;min-height:50px;border-radius:25px;background:var(--linha);color:inherit;font-weight:600;text-decoration:none}
 details{margin-top:12px;font-size:14px;color:var(--soft)}summary{min-height:44px;display:flex;align-items:center;cursor:pointer}details p{margin:0}
 #auto{flex:none;-webkit-appearance:none;appearance:none;width:52px;height:32px;margin:0;border-radius:16px;background:var(--linha);position:relative;cursor:pointer}
@@ -118,7 +119,7 @@ details{margin-top:12px;font-size:14px;color:var(--soft)}summary{min-height:44px
 <dialog id="pronta" aria-labelledby="pt"><h2 id="pt">Foto pronta</h2><p>Toque em Salvar e escolha <b>Salvar Imagem</b>. Ela vai para o app Fotos.</p><button id="salvarN" class="cheio" hidden>Salvar todas em Fotos</button><div id="prontas"></div><button id="fechar">Fechar</button></dialog>
 <dialog id="momentos" aria-labelledby="mt"><h2 id="mt">O que você vai fotografar?</h2>
  <div id="mlista"><p>Escolha e a câmera abre. A foto volta com o filtro certo.</p><div id="mfotos" class="grade"></div><h3>Vídeo (só a receita)</h3><div id="mvideos" class="grade"></div><button id="mfechar">Fechar</button></div>
- <div id="mreceita" hidden><p id="mdica"></p><ol id="mpassos"></ol>
+ <div id="mreceita" hidden><p id="mdica"></p><ol id="mpassos"></ol><div id="mpro"><h3>Só no iPhone 18 Pro</h3><ul id="mprol"></ul></div>
   <button id="mtirar" class="cheio">Tirar foto agora</button><button id="mgaleria">Já tirei, escolher da galeria</button>
   <a id="matalho">Abrir a câmera da Apple</a>
   <details><summary>Qual botão dá mais qualidade?</summary><p>A câmera da Apple: ela tem Modo Noite, 48 MP e todos os ajustes. Tire por ela e volte em “Já tirei”. Na primeira vez, crie no app Atalhos um atalho com a ação <b>Abrir Câmera</b>, modo <b id="mmodo"></b>, e o nome <b id="mnome"></b>.</p></details>
@@ -231,23 +232,23 @@ const FILTROS=[
  // Momentos: além da cor, trazem a receita da câmera. "passos" = o que ajustar antes do clique; "atalho" = modo da câmera da Apple.
  // Respeitam a luz que a pessoa escolheu: o ajuste automático fica desligado neles.
  ['Momentos',[
-  {id:'m-retrato',nome:'Retrato',dica:'Chegue perto e deixe o fundo longe.',passos:['Modo Retrato em 2x','Exposição +0,3','iPhone 18 Pro: abertura f/1.48'],atalho:'Retrato',ex:1.03,amb:[1.03,1,.96],contrast:-.05,sat:1.03,hi:[.01,.005,-.005]},
+  {id:'m-retrato',nome:'Retrato',dica:'Chegue perto e deixe o fundo longe.',pro:['Abertura f/1.48: fundo mais borrado'],passos:['Modo Retrato em 2x','Exposição +0,3'],atalho:'Retrato',ex:1.03,amb:[1.03,1,.96],contrast:-.05,sat:1.03,hi:[.01,.005,-.005]},
   {id:'m-selfie',nome:'Selfie',frente:1,dica:'Olhe para a janela, com a luz no rosto.',passos:['Câmera da frente','Exposição +0,3','Flash desligado'],ex:1.05,amb:[1.03,1,.97],contrast:-.07,sat:1.02,fade:.01},
-  {id:'m-comida',nome:'Comida',dica:'Perto da janela, sem lâmpada e sem flash.',passos:['Zoom 2x, para o prato não entortar','Exposição +0,3','iPhone 18 Pro: abertura f/2.8'],ex:1.03,amb:[1.05,1,.92],contrast:.14,sat:1.16,hi:[.01,.005,-.01]},
-  {id:'m-cafe',nome:'Café',dica:'Cara de filme antigo, com cor calma.',passos:['Zoom 1x','Exposição -0,3'],amb:[1.05,1,.93],contrast:-.05,sat:.86,fade:.06,sh:[0,.012,.018],hi:[.015,.005,-.02],grain:.03},
-  {id:'m-pordosol',nome:'Pôr do sol',dica:'Mais escuro, para o céu não ficar branco.',passos:['Segure o dedo no céu até aparecer Bloq. AE/AF','Exposição -0,7 a -1','Flash desligado'],amb:[1.08,1,.9],contrast:.18,sat:1.16,sh:[.008,0,.018],hi:[.02,0,-.015]},
-  {id:'m-praia',nome:'Praia e neve',dica:'Areia e neve enganam a câmera e a foto sai cinza.',passos:['Exposição +0,7','Se o céu sumir, volte para +0,3'],amb:[1.01,1,.99],contrast:.12,sat:1.14},
-  {id:'m-paisagem',nome:'Paisagem',dica:'Lente aberta e cores vivas. Segure firme.',passos:['Zoom 0,5x ou 1x','Exposição -0,3','48 MP (HEIF Máx.) ligado'],contrast:.22,sat:1.18},
-  {id:'m-noite',nome:'Noite',dica:'Encoste o celular em algo firme e espere.',passos:['Modo Noite ligado','Exposição -0,3 a -0,7','iPhone 18 Pro: abertura f/1.48'],amb:[.96,1,1.04],contrast:.22,sat:1.08,hi:[.015,.004,0]},
-  {id:'m-fogos',nome:'Fogos',dica:'Clique rápido, para congelar a explosão.',passos:['Modo Noite e flash desligados','Segure o dedo nos fogos até aparecer Bloq. AE/AF','Exposição -1','Segure o botão para tirar várias'],contrast:.2,sat:1.16},
-  {id:'m-show',nome:'Show',dica:'Mais escuro, para o rosto do artista não virar uma bola branca.',passos:['Zoom 2x ou mais','Segure o dedo no artista','Exposição -1','Flash desligado'],contrast:.18,sat:1.05},
-  {id:'m-acao',nome:'Criança e pet',dica:'Muita luz e várias fotos seguidas.',passos:['Luz do dia','Arraste o botão para o lado: várias fotos','Abaixe até a altura do olho'],contrast:.13,sat:1.1},
-  {id:'m-rua',nome:'Rua P&B',dica:'Sem cor: procure sombra forte e forma.',passos:['Zoom 1x','Exposição -0,3'],sat:0,contrast:.42,grain:.05}]]];
+  {id:'m-comida',nome:'Comida',dica:'Perto da janela, sem lâmpada e sem flash.',pro:['Abertura f/2.8: o prato inteiro nítido'],passos:['Zoom 2x, para o prato não entortar','Exposição +0,3'],ex:1.03,amb:[1.05,1,.92],contrast:.14,sat:1.16,hi:[.01,.005,-.01]},
+  {id:'m-cafe',nome:'Café',dica:'Cara de filme antigo, com cor calma.',pro:['Abertura f/1.48'],passos:['Zoom 1x','Exposição -0,3'],amb:[1.05,1,.93],contrast:-.05,sat:.86,fade:.06,sh:[0,.012,.018],hi:[.015,.005,-.02],grain:.03},
+  {id:'m-pordosol',nome:'Pôr do sol',dica:'Mais escuro, para o céu não ficar branco.',pro:['Balanço de branco: luz do dia, para o laranja não sumir'],passos:['Segure o dedo no céu até aparecer Bloq. AE/AF','Exposição -0,7 a -1','Flash desligado'],amb:[1.08,1,.9],contrast:.18,sat:1.16,sh:[.008,0,.018],hi:[.02,0,-.015]},
+  {id:'m-praia',nome:'Praia e neve',dica:'Areia e neve enganam a câmera e a foto sai cinza.',pro:['Abertura f/4','Balanço de branco: luz do dia'],passos:['Exposição +0,7','Se o céu sumir, volte para +0,3'],amb:[1.01,1,.99],contrast:.12,sat:1.14},
+  {id:'m-paisagem',nome:'Paisagem',dica:'Lente aberta e cores vivas. Segure firme.',pro:['No 1x, abertura f/4: tudo nítido'],passos:['Zoom 0,5x ou 1x','Exposição -0,3','48 MP (HEIF Máx.) ligado'],contrast:.22,sat:1.18},
+  {id:'m-noite',nome:'Noite',dica:'Encoste o celular em algo firme e espere.',pro:['Abertura f/1.48: entra mais luz'],passos:['Modo Noite ligado','Exposição -0,3 a -0,7'],amb:[.96,1,1.04],contrast:.22,sat:1.08,hi:[.015,.004,0]},
+  {id:'m-fogos',nome:'Fogos',dica:'Clique rápido, para congelar a explosão.',pro:['Velocidade 1/250','Abertura f/1.48'],passos:['Modo Noite e flash desligados','Segure o dedo nos fogos até aparecer Bloq. AE/AF','Exposição -1','Segure o botão para tirar várias'],contrast:.2,sat:1.16},
+  {id:'m-show',nome:'Show',dica:'Mais escuro, para o rosto do artista não virar uma bola branca.',pro:['Velocidade 1/125'],passos:['Zoom 2x ou mais','Segure o dedo no artista','Exposição -1','Flash desligado'],contrast:.18,sat:1.05},
+  {id:'m-acao',nome:'Criança e pet',dica:'Muita luz e várias fotos seguidas.',pro:['Velocidade 1/1000','Abertura f/1.48, se estiver escuro'],passos:['Luz do dia','Arraste o botão para o lado: várias fotos','Abaixe até a altura do olho'],contrast:.13,sat:1.1},
+  {id:'m-rua',nome:'Rua P&B',dica:'Sem cor: procure sombra forte e forma.',pro:['Velocidade 1/250','Abertura f/4'],passos:['Zoom 1x','Exposição -0,3'],sat:0,contrast:.42,grain:.05}]]];
 // Só receita: o navegador não consegue filtrar vídeo sem perder qualidade
 const VIDEOS=[
- {nome:'Vlog e Reels',dica:'Imagem firme e fácil de editar.',passos:['4K a 30 qps','Vídeo HDR desligado','Estabilização Aprimorada ligada'],atalho:'Vídeo'},
- {nome:'Cinema',dica:'Mova o celular devagar.',passos:['4K a 24 qps','Vídeo HDR desligado','Bloquear Câmera ligado'],atalho:'Vídeo'},
- {nome:'Câmera lenta',dica:'Precisa de muita luz.',passos:['1080p a 240 qps','Luz do dia'],atalho:'Lenta'}];
+ {nome:'Vlog e Reels',dica:'Imagem firme e fácil de editar.',pro:['Velocidade 1/60','Balanço de branco travado, se não for trocar de lugar'],passos:['4K a 30 qps','Vídeo HDR desligado','Estabilização Aprimorada ligada'],atalho:'Vídeo'},
+ {nome:'Cinema',dica:'Mova o celular devagar.',pro:['Velocidade 1/48 (ou 1/50)','Abertura f/1.48'],passos:['4K a 24 qps','Vídeo HDR desligado','Bloquear Câmera ligado'],atalho:'Vídeo'},
+ {nome:'Câmera lenta',dica:'Precisa de muita luz.',pro:['4K a 120 qps, se quiser mais nitidez'],passos:['1080p a 240 qps','Luz do dia'],atalho:'Lenta'}];
 const ORIGINAL={id:'original',nome:'Original'};
 
 // ---------- WebGL ----------
@@ -424,7 +425,7 @@ function tira(){
 function mostra(){
  const f=fotos[atual];$('vazio').hidden=true;document.body.className='';$('foto').hidden=false;$('salvar').disabled=$('comparar').disabled=false;
  tira();pinta();miniaturas();
- aviso(f.pessoa?'':(f.semDetector?'Detector de pessoas indisponível':'Nenhuma pessoa detectada')+': a luz mira o centro.');
+ aviso(f.pessoa||filtro.passos?'':(f.semDetector?'Detector de pessoas indisponível':'Nenhuma pessoa detectada')+': a luz mira o centro.');
 }
 async function abre(lista){
  lista=[...lista].filter(f=>f.type.startsWith('image/')||/\.(heic|heif)$/i.test(f.name));if(!lista.length||ocupado)return;
@@ -503,7 +504,7 @@ abre1($('abas').firstChild);
 // Momentos: mostra a receita, abre a câmera do iPhone e aplica o filtro na foto que volta
 let momento;
 const receita=m=>{momento=m;$('mlista').hidden=!!m;$('mreceita').hidden=!m;$('mt').textContent=m?m.nome:'O que você vai fotografar?';$('momentos').scrollTop=0;if(!m)return;
- const nome='Momentos '+(m.atalho||'Foto');$('mdica').textContent=m.dica;$('mpassos').replaceChildren(...m.passos.map(p=>{const l=document.createElement('li');l.append(p);return l}));
+ const nome='Momentos '+(m.atalho||'Foto');$('mdica').textContent=m.dica;$('mpassos').replaceChildren(...m.passos.map(p=>{const l=document.createElement('li');l.append(p);return l}));$('mpro').hidden=!m.pro;$('mprol').replaceChildren(...(m.pro||[]).map(p=>{const l=document.createElement('li');l.append(p);return l}));
  $('mtirar').hidden=$('mgaleria').hidden=!m.id;$('mmodo').textContent=m.atalho==='Lenta'?'Câmera Lenta':m.atalho||'Foto';$('mnome').textContent=nome;$('matalho').href='shortcuts://run-shortcut?name='+encodeURIComponent(nome)};
 for(const [id,ms] of [['mfotos',FILTROS.at(-1)[1]],['mvideos',VIDEOS]])$(id).append(...ms.map(m=>{const b=document.createElement('button');b.textContent=m.nome;b.onclick=()=>receita(m);return b}));
 $('camera1').onclick=$('camera2').onclick=()=>{receita();$('momentos').showModal()};$('mvoltar').onclick=()=>receita();$('mfechar').onclick=()=>$('momentos').close();
