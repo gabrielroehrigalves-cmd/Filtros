@@ -79,7 +79,7 @@ dialog h3{margin:20px 0 10px;font-size:16px}
 #mpassos{margin:0 0 10px;padding:0;list-style:none;counter-reset:p}
 #mpassos li{counter-increment:p;display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--linha)}
 #mpassos li::before{content:counter(p);flex:none;width:26px;height:26px;border-radius:50%;background:var(--linha);font-size:14px;font-weight:600;display:grid;place-items:center}
-#mpro h3{margin:12px 0 4px}#mprol{margin:0 0 14px;padding-left:20px;color:var(--soft)}#mprol li{padding:3px 0}
+#mpro h3{margin:12px 0 4px}#mpro p{margin:0 0 6px;font-size:14px}#mprol{margin:0 0 14px;padding-left:20px;color:var(--soft)}#mprol li{padding:3px 0}
 #matalho{display:grid;place-items:center;min-height:50px;border-radius:25px;background:var(--linha);color:inherit;font-weight:600;text-decoration:none}
 details{margin-top:12px;font-size:14px;color:var(--soft)}summary{min-height:44px;display:flex;align-items:center;cursor:pointer}details p{margin:0}
 #auto{flex:none;-webkit-appearance:none;appearance:none;width:52px;height:32px;margin:0;border-radius:16px;background:var(--linha);position:relative;cursor:pointer}
@@ -119,7 +119,7 @@ details{margin-top:12px;font-size:14px;color:var(--soft)}summary{min-height:44px
 <dialog id="pronta" aria-labelledby="pt"><h2 id="pt">Foto pronta</h2><p>Toque em Salvar e escolha <b>Salvar Imagem</b>. Ela vai para o app Fotos.</p><button id="salvarN" class="cheio" hidden>Salvar todas em Fotos</button><div id="prontas"></div><button id="fechar">Fechar</button></dialog>
 <dialog id="momentos" aria-labelledby="mt"><h2 id="mt">O que você vai fotografar?</h2>
  <div id="mlista"><p>Escolha e a câmera abre. A foto volta com o filtro certo.</p><div id="mfotos" class="grade"></div><h3>Vídeo (só a receita)</h3><div id="mvideos" class="grade"></div><button id="mfechar">Fechar</button></div>
- <div id="mreceita" hidden><p id="mdica"></p><ol id="mpassos"></ol><div id="mpro"><h3>Só no iPhone 18 Pro</h3><ul id="mprol"></ul></div>
+ <div id="mreceita" hidden><p id="mdica"></p><ol id="mpassos"></ol><div id="mpro"><h3>Ajuste fino do iPhone 18 Pro</h3><p>Na câmera da Apple, toque no botão de pontinhos e escolha Abertura, Velocidade ou Balanço de branco.</p><ul id="mprol"></ul></div>
   <button id="mtirar" class="cheio">Tirar foto agora</button><button id="mgaleria">Já tirei, escolher da galeria</button>
   <a id="matalho">Abrir a câmera da Apple</a>
   <details><summary>Qual botão dá mais qualidade?</summary><p>A câmera da Apple: ela tem Modo Noite, 48 MP e todos os ajustes. Tire por ela e volte em “Já tirei”. Na primeira vez, crie no app Atalhos um atalho com a ação <b>Abrir Câmera</b>, modo <b id="mmodo"></b>, e o nome <b id="mnome"></b>.</p></details>

@@ -42,6 +42,17 @@ struct ContentView: View {
             tool("timer", "Temporizador", text: timer == 0 ? nil : "\(timer)s", on: timer > 0) { timer = timer == 0 ? 3 : timer == 3 ? 10 : 0 }
             tool("grid", "Grade", on: grid) { grid.toggle() }
             Spacer()
+            if !camera.apertureStops.isEmpty {
+                Menu(camera.aperture.map { "f/" + $0.formatted(.number.precision(.fractionLength(0...2))) } ?? "f auto") {
+                    Button("Automática") { camera.aperture = nil }
+                    ForEach(camera.apertureStops, id: \.self) { stop in
+                        Button("f/" + stop.formatted(.number.precision(.fractionLength(0...2)))) { camera.aperture = stop }
+                    }
+                }
+                .font(.footnote.bold()).foregroundStyle(camera.aperture == nil ? .white : .yellow)
+                .frame(minWidth: 56, minHeight: 44)
+                .accessibilityLabel("Abertura da lente")
+            }
             Button(camera.maxResolution ? "MÁX" : "12 MP") { camera.maxResolution.toggle() }
                 .font(.footnote.bold()).foregroundStyle(camera.maxResolution ? .yellow : .white)
                 .frame(minWidth: 56, minHeight: 44)

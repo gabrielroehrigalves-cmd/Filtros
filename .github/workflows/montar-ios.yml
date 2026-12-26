@@ -10,7 +10,11 @@ permissions:
   contents: read
 jobs:
   montar:
-    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [xcode-27, macos-15] # só o Xcode 27 inclui a abertura variável do iPhone 18 Pro
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 20
     defaults:
       run:
@@ -28,5 +32,5 @@ jobs:
           zip -qr Momentos.ipa Payload
       - uses: actions/upload-artifact@v4
         with:
-          name: Momentos
+          name: Momentos-${{ matrix.mac }}
           path: ios/Momentos.ipa

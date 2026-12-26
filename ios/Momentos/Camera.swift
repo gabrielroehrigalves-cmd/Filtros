@@ -12,6 +12,8 @@ final class Camera: NSObject, ObservableObject {
     @Published private(set) var busy = false
     @Published var message: String?
     @Published var ev = 0.0 { didSet { if ev != oldValue { refresh() } } }
+    @Published var aperture: Double? { didSet { if aperture != oldValue { refresh() } } }
+    @Published private(set) var apertureStops: [Double] = [] // vazio = lente de abertura fixa
     @Published var flash = false
     @Published var maxResolution = true
 
@@ -19,7 +21,7 @@ final class Camera: NSObject, ObservableObject {
 
     /// Cópia do estado que a fila da câmera usa, para as duas threads não brigarem.
     private struct Plan {
-        var moment: Moment, mode: CaptureMode, zoom: Double, front: Bool, ev: Double
+        var moment: Moment, mode: CaptureMode, zoom: Double, front: Bool, ev: Double, aperture: Double?
         var fps: Double { mode == .slowmo ? 240 : (moment.fps > 60 ? 30 : moment.fps) }
         var look: Look { mode == .slowmo ? .none : moment.look }
         var hdr: Bool { mode == .video && moment.hdrVideo && look == .none }
@@ -70,7 +72,8 @@ final class Camera: NSObject, ObservableObject {
                     self.frameOutput.setSampleBufferDelegate(self.renderer, queue: DispatchQueue(label: "momentos.preview"))
                     NotificationCenter.default.addObserver(self, selector: #selector(self.sceneMoved),
                                                            name: AVCaptureDevice.subjectAreaDidChangeNotification, object: nil)
-                    let options = Set(self.backLenses.map(\.base) + [1, 2]).sorted()
+                    let far = self.backLenses.last.map { $0.base >= 4 ? [$0.base * 2] : [] } ?? [] // 8x do iPhone 18 Pro
+                    let options = Set(self.backLenses.map(\.base) + [1, 2] + far).sorted()
                     DispatchQueue.main.async { self.zoomOptions = options; self.rebuild() }
                 }
                 if !self.session.isRunning { self.session.startRunning() }
@@ -90,7 +93,7 @@ final class Camera: NSObject, ObservableObject {
     func choose(_ new: Moment) {
         guard !recording else { return }
         moment = new; mode = new.mode; front = new.front; zoom = new.zoom
-        ev = new.ev
+        ev = new.ev; aperture = new.aperture
         rebuild()
     }
 
@@ -114,7 +117,7 @@ final class Camera: NSObject, ObservableObject {
 
     // MARK: Montagem
 
-    private var plan: Plan { Plan(moment: moment, mode: mode, zoom: zoom, front: front, ev: ev) }
+    private var plan: Plan { Plan(moment: moment, mode: mode, zoom: zoom, front: front, ev: ev, aperture: aperture) }
 
     private func refresh() {
         let plan = self.plan
@@ -198,7 +201,32 @@ final class Camera: NSObject, ObservableObject {
                 movieOutput.setOutputSettings([AVVideoCodecKey: AVVideoCodecType.hevc], for: c)
             }
         }
+        let stops = Self.stops(chosen.device.activeFormat)
+        DispatchQueue.main.async { self.apertureStops = stops }
         control(plan)
+    }
+
+    private static func stops(_ format: AVCaptureDevice.Format) -> [Double] {
+        #if compiler(>=6.4) // Xcode 27
+        if #available(iOS 27, *), format.minLensAperture < format.maxLensAperture {
+            return format.recommendedLensApertureStops.map { (Double($0) * 100).rounded() / 100 }
+        }
+        #endif
+        return []
+    }
+
+    /// Fixa só a abertura; velocidade e ISO continuam automáticos. Devolve false se a lente não permite.
+    private func setAperture(_ value: Double?, shutter: CMTime?, iso: Float?, on d: AVCaptureDevice) -> Bool {
+        #if compiler(>=6.4)
+        if #available(iOS 27, *), let value, d.activeFormat.minLensAperture < d.activeFormat.maxLensAperture {
+            let f = min(max(Float(value), d.activeFormat.minLensAperture), d.activeFormat.maxLensAperture)
+            let time = shutter ?? AVCaptureDevice.autoExposureDuration, gain = iso ?? AVCaptureDevice.autoISO
+            guard d.activeFormat.supportsExposureModeCustom(lensAperture: f, duration: time, iso: gain) else { return false }
+            d.setExposureModeCustom(lensAperture: f, duration: time, iso: gain)
+            return true
+        }
+        #endif
+        return false
     }
 
     private func swap(_ old: AVCaptureOutput, for new: AVCaptureOutput) {
@@ -256,11 +284,13 @@ final class Camera: NSObject, ObservableObject {
             return min(max(t, format.minExposureDuration), format.maxExposureDuration)
         }
         if let manual = plan.moment.manual, d.isExposureModeSupported(.custom) {
-            let iso = Float(manual.iso * pow(2, plan.ev))
-            d.setExposureModeCustom(duration: time(manual.shutter), iso: min(max(iso, format.minISO), format.maxISO))
+            let iso = min(max(Float(manual.iso * pow(2, plan.ev)), format.minISO), format.maxISO), shutter = time(manual.shutter)
+            if !setAperture(plan.aperture, shutter: shutter, iso: iso, on: d) { d.setExposureModeCustom(duration: shutter, iso: iso) }
         } else {
             d.activeMaxExposureDuration = plan.moment.slowestShutter.map(time) ?? .invalid
-            if d.isExposureModeSupported(.continuousAutoExposure) { d.exposureMode = .continuousAutoExposure }
+            if !setAperture(plan.aperture, shutter: nil, iso: nil, on: d), d.isExposureModeSupported(.continuousAutoExposure) {
+                d.exposureMode = .continuousAutoExposure
+            }
             d.setExposureTargetBias(min(max(Float(plan.ev), d.minExposureTargetBias), d.maxExposureTargetBias))
         }
 
@@ -292,7 +322,7 @@ final class Camera: NSObject, ObservableObject {
     @objc private func sceneMoved() { DispatchQueue.main.async { self.aim(at: CGPoint(x: 0.5, y: 0.5), once: false) } }
 
     private func aim(at p: CGPoint, once: Bool) {
-        let manual = moment.manual != nil, far = moment.focusFar && !front
+        let manual = moment.manual != nil, far = moment.focusFar && !front, aperture = self.aperture
         queue.async {
             guard let d = self.lens?.device, (try? d.lockForConfiguration()) != nil else { return }
             defer { d.unlockForConfiguration() }
@@ -301,7 +331,8 @@ final class Camera: NSObject, ObservableObject {
                 d.focusPointOfInterest = p; d.focusMode = focusMode
             }
             if !manual, d.isExposurePointOfInterestSupported, d.isExposureModeSupported(.continuousAutoExposure) {
-                d.exposurePointOfInterest = p; d.exposureMode = .continuousAutoExposure
+                d.exposurePointOfInterest = p
+                if !self.setAperture(aperture, shutter: nil, iso: nil, on: d) { d.exposureMode = .continuousAutoExposure }
             }
             d.isSubjectAreaChangeMonitoringEnabled = once
         }

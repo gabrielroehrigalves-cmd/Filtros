@@ -22,6 +22,7 @@ check(Set(Moment.all.map(\.id)).count == Moment.all.count, "ids repetidos")
 for m in Moment.all {
     check((-2...2).contains(m.ev), "\(m.id): exposição fora do limite")
     check(m.kelvin.map { (2500...8000).contains($0) } ?? true, "\(m.id): kelvin")
+    check(m.aperture.map { (1.48...4).contains($0) } ?? true, "\(m.id): abertura")
     check(!m.apple.isEmpty && !m.why.isEmpty, "\(m.id): sem texto")
     check(m.mode != .photo || !m.hdrVideo || m.look == .none, "\(m.id): HDR com filtro")
     // Do preto ao branco, a imagem nunca pode inverter nem perder tons.

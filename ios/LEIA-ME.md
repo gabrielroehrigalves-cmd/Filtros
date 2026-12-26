@@ -6,7 +6,7 @@ Você escolhe o momento (Comida, Pôr do sol, Show...). O app ajusta a câmera s
 
 **Com Mac:** abra `ios/Momentos.xcodeproj` no Xcode, ligue o iPhone no cabo, escolha seu Apple ID em *Signing & Capabilities* e aperte ▶.
 
-**Sem Mac:** no GitHub, abra Actions > Montar app iOS, entre na última execução verde e baixe o `Momentos`. Dentro dele está o `Momentos.ipa`. Instale com Sideloadly ou AltStore no computador.
+**Sem Mac:** no GitHub, abra Actions > Montar app iOS, entre na última execução verde e baixe o `Momentos-xcode-27` (tem a abertura variável do iPhone 18 Pro) ou, se ele não existir, o `Momentos-macos-15`. Dentro está o `Momentos.ipa`. Instale com Sideloadly ou AltStore no computador.
 
 Com Apple ID grátis, o app vence em 7 dias e precisa ser instalado de novo. Com conta de desenvolvedor paga, dura 1 ano.
 
