@@ -216,11 +216,11 @@ final class Camera: NSObject, ObservableObject {
     }
 
     /// Fixa só a abertura; velocidade e ISO continuam automáticos. Devolve false se a lente não permite.
-    private func setAperture(_ value: Double?, shutter: CMTime?, iso: Float?, on d: AVCaptureDevice) -> Bool {
+    private func setAperture(_ value: Double?, on d: AVCaptureDevice) -> Bool {
         #if compiler(>=6.4)
         if #available(iOS 27, *), let value, d.activeFormat.minLensAperture < d.activeFormat.maxLensAperture {
             let f = min(max(Float(value), d.activeFormat.minLensAperture), d.activeFormat.maxLensAperture)
-            let time = shutter ?? AVCaptureDevice.autoExposureDuration, gain = iso ?? AVCaptureDevice.autoISO
+            let time = AVCaptureDevice.autoExposureDuration, gain = AVCaptureDevice.autoISO
             guard d.activeFormat.supportsExposureModeCustom(lensAperture: f, duration: time, iso: gain) else { return false }
             d.setExposureModeCustom(lensAperture: f, duration: time, iso: gain)
             return true
@@ -283,15 +283,16 @@ final class Camera: NSObject, ObservableObject {
             let t = CMTime(seconds: seconds, preferredTimescale: 1_000_000)
             return min(max(t, format.minExposureDuration), format.maxExposureDuration)
         }
-        if let manual = plan.moment.manual, d.isExposureModeSupported(.custom) {
-            let iso = min(max(Float(manual.iso * pow(2, plan.ev)), format.minISO), format.maxISO), shutter = time(manual.shutter)
-            if !setAperture(plan.aperture, shutter: shutter, iso: iso, on: d) { d.setExposureModeCustom(duration: shutter, iso: iso) }
+        let bias = min(max(Float(plan.ev), d.minExposureTargetBias), d.maxExposureTargetBias)
+        if setAperture(plan.aperture, on: d) {
+            d.setExposureTargetBias(bias)
+        } else if let manual = plan.moment.manual, d.isExposureModeSupported(.custom) {
+            let iso = Float(manual.iso * pow(2, plan.ev))
+            d.setExposureModeCustom(duration: time(manual.shutter), iso: min(max(iso, format.minISO), format.maxISO))
         } else {
             d.activeMaxExposureDuration = plan.moment.slowestShutter.map(time) ?? .invalid
-            if !setAperture(plan.aperture, shutter: nil, iso: nil, on: d), d.isExposureModeSupported(.continuousAutoExposure) {
-                d.exposureMode = .continuousAutoExposure
-            }
-            d.setExposureTargetBias(min(max(Float(plan.ev), d.minExposureTargetBias), d.maxExposureTargetBias))
+            if d.isExposureModeSupported(.continuousAutoExposure) { d.exposureMode = .continuousAutoExposure }
+            d.setExposureTargetBias(bias)
         }
 
         if let kelvin = plan.moment.kelvin, d.isLockingWhiteBalanceWithCustomDeviceGainsSupported {
@@ -330,9 +331,9 @@ final class Camera: NSObject, ObservableObject {
             if !far, d.isFocusPointOfInterestSupported, d.isFocusModeSupported(focusMode) {
                 d.focusPointOfInterest = p; d.focusMode = focusMode
             }
-            if !manual, d.isExposurePointOfInterestSupported, d.isExposureModeSupported(.continuousAutoExposure) {
+            if !manual || !Self.stops(d.activeFormat).isEmpty, d.isExposurePointOfInterestSupported, d.isExposureModeSupported(.continuousAutoExposure) {
                 d.exposurePointOfInterest = p
-                if !self.setAperture(aperture, shutter: nil, iso: nil, on: d) { d.exposureMode = .continuousAutoExposure }
+                if !self.setAperture(aperture, on: d) { d.exposureMode = .continuousAutoExposure }
             }
             d.isSubjectAreaChangeMonitoringEnabled = once
         }

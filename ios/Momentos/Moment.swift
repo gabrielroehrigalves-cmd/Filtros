@@ -88,8 +88,8 @@ struct Moment: Identifiable, Equatable {
                appleWins: true),
 
         Moment(id: "fogos", name: "Fogos", icon: "fireworks",
-               why: "Clique rápido, para congelar a explosão. Sem flash.",
-               kelvin: 4500, manual: (1.0 / 250, 400), aperture: 1.48, focusFar: true,
+               why: "Mais escuro, para a cor não virar branco. No iPhone 18 Pro, f/4 faz cada luz virar estrela.",
+               ev: -1, kelvin: 4500, manual: (1.0 / 250, 800), aperture: 4, focusFar: true,
                look: Look(contrast: 0.10, saturation: 1.15),
                apple: ["Modo Foto, Modo Noite DESLIGADO", "Segure o dedo nos fogos (Bloq. AE/AF)",
                        "Exposição -1.0", "Segure o botão para tirar várias"]),
@@ -105,6 +105,19 @@ struct Moment: Identifiable, Equatable {
                slowestShutter: 1.0 / 1000,
                look: Look(contrast: 0.08, saturation: 1.08),
                apple: ["Modo Foto", "Arraste o botão para o lado: várias fotos", "Prefira luz do dia"]),
+
+        Moment(id: "neon", name: "Noite neon", icon: "lightbulb.led",
+               why: "Sombra verde-azulada e luz vermelha. Fique perto de um letreiro.",
+               ev: -0.7, aperture: 1.48,
+               look: Look(contrast: 0.30, saturation: 1.10,
+                          shadowTint: SIMD3(-0.02, 0.025, 0.030), highlightTint: SIMD3(0.09, -0.05, -0.04)),
+               apple: ["Modo Foto, 1x", "Exposição -0.7", "Flash desligado"]),
+
+        Moment(id: "dramatica", name: "Luz dramática", icon: "lamp.table",
+               why: "Uma luz só, como um abajur, e o resto no escuro.",
+               ev: -1, aperture: 1.48,
+               look: Look(warmth: 0.20, contrast: 0.35, saturation: 1.04, highlightTint: SIMD3(0.02, 0.005, -0.015)),
+               apple: ["Apague as outras luzes", "Exposição -1.0", "Velocidade mais rápida: mais contraste"]),
 
         Moment(id: "rua", name: "Rua preto e branco", icon: "building.2",
                why: "Sem cor e com sombra forte. A pessoa olha para a luz e a forma.",

@@ -9,7 +9,7 @@ App de filtros para iPhone, instalado pela Tela de Início. As fotos são proces
 
 ## Câmera por momento
 
-O botão da câmera mostra 12 momentos de foto (Comida, Pôr do sol, Fogos...) e 3 de vídeo. Cada um traz a receita, abre a câmera do iPhone e aplica o filtro na foto que volta.
+O botão da câmera mostra 14 momentos de foto (Comida, Pôr do sol, Fogos...) e 3 de vídeo. Cada um traz a receita, abre a câmera do iPhone e aplica o filtro na foto que volta.
 
 - **Tirar foto agora** é o mais rápido. A foto passa pelo Safari, sem Modo Noite nem 48 MP.
 - **Já tirei, escolher da galeria** é o de mais qualidade: tire na câmera da Apple e abra aqui.
